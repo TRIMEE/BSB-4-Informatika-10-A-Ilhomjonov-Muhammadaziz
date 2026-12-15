@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bufet Buyurtma Paneli</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 15px;
+            min-height: 100vh;
+        }
+
+        .order-panel {
+            width: 100%;
+            max-width: 750px;
+            background: #ffffff;
+            border: 3px solid #1a1a1a;
+            border-radius: 12px;
+            padding: 25px 35px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .top-bar h2 {
+            font-size: 20px;
+            color: #1a1a1a;
+        }
+
+        .clock {
+            color: #22b14c;
+            font-weight: bold;
+            font-size: 18px;
+            font-family: monospace;
+        }
+
+        .product-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .product-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2.5px solid #1a1a1a;
+            border-radius: 25px;
+            padding: 12px 25px;
+            background: #fff;
+            transition: transform 0.15s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .product-left {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            min-width: 200px;
+        }
+
+        .product-icon {
+            width: 48px;
+            height: 36px;
+            border: 3px solid #00a2e8;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background-color: #f0f9ff;
+        }
+
+        .product-info h3 {
+            font-size: 17px;
+            color: #1a1a1a;
+        }
+
+        .product-info p {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-qty {
+            width: 34px;
+            height: 34px;
+            border: 2.5px solid #1a1a1a;
+            background: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .btn-qty:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-qty:active {
+            transform: scale(0.95);
+        }
+
+        .qty-input {
+            width: 50px;
+            height: 34px;
+            border: 2.5px solid #1a1a1a;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+
+        .qty-input::-webkit-outer-spin-button,
+        .qty-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .item-total {
+            min-width: 120px;
+            text-align: right;
+            font-weight: bold;
+            font-size: 16px;
+            color: #1a1a1a;
+        }
+
+        .summary-section {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 2px dashed #ccc;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .summary-label {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .summary-values {
+            text-align: right;
+        }
+
+        .discount-badge {
+            display: inline-block;
+            background-color: #dcfce7;
+            color: #166534;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            border: 1px solid #86efac;
+        }
+
+        .total-price {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .order-btn {
+            width: 100%;
+            max-width: 560px;
+            margin-top: 20px;
+            padding: 14px;
+            background-color: #00a2e8;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            border: 3px solid #1a1a1a;
+            border-radius: 6px;
+            cursor: pointer;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .order-btn:hover {
+            background-color: #0088c6;
+        }
+
+        .order-btn:active {
+            transform: scale(0.99);
+        }
+
+        .receipt-container {
+            width: 100%;
+            max-width: 750px;
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .receipt-card {
+            background: #fff;
+            border: 2.5px solid #1a1a1a;
+            border-radius: 10px;
+            padding: 18px 22px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .receipt-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        .receipt-body p {
+            margin: 4px 0;
+            font-size: 15px;
+        }
+
+        .receipt-footer {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1.5px dashed #cbd5e1;
+            font-weight: bold;
+            color: #0f172a;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 24px;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border: 2px solid #1a1a1a;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .notification.success {
+            background-color: #22b14c;
+        }
+
+        .notification.error {
+            background-color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="notification" class="notification"></div>
+
+    <div class="order-panel">
+        <div class="top-bar">
+            <h2>Mahsulotlar</h2>
+            <div class="clock" id="live-clock">soat: 00:00:00</div>
+        </div>
+
+        <div class="product-list" id="product-list"></div>
+
+        <div class="summary-section">
+            <div class="summary-label">Jami</div>
+            <div class="summary-values">
+                <div id="discount-info"></div>
+                <div class="total-price" id="total-price">0 so'm</div>
+            </div>
+        </div>
+    </div>
+
+    <button class="order-btn" id="submit-order">Buyurtma berish</button>
+
+    <div class="receipt-container" id="receipt-container"></div>
+
+    <script>
+        const mahsulotlar = [
+            { id: 1, nom: "Somsa", narx: 6000, son: 0, icon: "🥟" },
+            { id: 2, nom: "Choy", narx: 2000, son: 0, icon: "☕" },
+            { id: 3, nom: "Shirinlik", narx: 4500, son: 0, icon: "🍰" },
+            { id: 4, nom: "Salat", narx: 7000, son: 0, icon: "🥗" }
+        ];
+
+        const productListEl = document.querySelector("#product-list");
+        const totalPriceEl = document.querySelector("#total-price");
+        const discountInfoEl = document.querySelector("#discount-info");
+        const clockEl = document.querySelector("#live-clock");
+        const submitBtn = document.querySelector("#submit-order");
+        const receiptContainerEl = document.querySelector("#receipt-container");
+        const notificationEl = document.querySelector("#notification");
+
+        let notificationTimeout;
+
+        function soatniYangila() {
+            const hozir = new Date();
+            const soat = String(hozir.getHours()).padStart(2, '0');
+            const daqiqa = String(hozir.getMinutes()).padStart(2, '0');
+            const soniya = String(hozir.getSeconds()).padStart(2, '0');
+            clockEl.innerHTML = `soat: ${soat}:${daqiqa}:${soniya}`;
+        }
+        soatniYangila();
+        setInterval(soatniYangila, 1000);
+
+        function showNotification(matn, tur = "success") {
+            clearTimeout(notificationTimeout);
+            notificationEl.innerHTML = matn;
+            notificationEl.className = `notification show ${tur}`;
+
+            notificationTimeout = setTimeout(() => {
+                notificationEl.classList.remove("show");
+            }, 5000);
+        }
+
+        function buyurtmaniQaytaIshla(mahsulotMassivi, callbackFunksiya) {
+            const tanlanganlar = mahsulotMassivi.filter(item => item.son > 0);
+            const aslSumma = tanlanganlar.reduce((jami, item) => jami + (item.narx * item.son), 0);
+            
+            const chegirmaBormi = aslSumma > 50000;
+            const chegirmaMiqdori = chegirmaBormi ? aslSumma * 0.10 : 0;
+            const yakuniySumma = aslSumma - chegirmaMiqdori;
+
+            callbackFunksiya({
+                tanlanganlar,
+                aslSumma,
+                chegirmaBormi,
+                chegirmaMiqdori,
+                yakuniySumma
+            });
+        }
+
+        function sahifaniYangila() {
+            productListEl.innerHTML = mahsulotlar.map((item, index) => {
+                const qatorSumma = item.narx * item.son;
+                return `
+                    <div class="product-card">
+                        <div class="product-left">
+                            <div class="product-icon">${item.icon}</div>
+                            <div class="product-info">
+                                <h3>${item.nom}</h3>
+                                <p>${item.narx.toLocaleString('uz-UZ')} so'm</p>
+                            </div>
+                        </div>
+
+                        <div class="controls">
+                            <button class="btn-qty minus-btn" data-index="${index}">-</button>
+                            <input type="number" class="qty-input" data-index="${index}" value="${item.son}" min="0">
+                            <button class="btn-qty plus-btn" data-index="${index}">+</button>
+                        </div>
+
+                        <div class="item-total">
+                            ${qatorSumma > 0 ? qatorSumma.toLocaleString('uz-UZ') + " so'm" : "0"}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            buyurtmaniQaytaIshla(mahsulotlar, (natija) => {
+                if (natija.chegirmaBormi) {
+                    discountInfoEl.innerHTML = `
+                        <span class="discount-badge">
+                            10% chegirma (-${natija.chegirmaMiqdori.toLocaleString('uz-UZ')} so'm)
+                        </span>
+                    `;
+                } else {
+                    discountInfoEl.innerHTML = "";
+                }
+                totalPriceEl.innerHTML = `${natija.yakuniySumma.toLocaleString('uz-UZ')} so'm`;
+            });
+        }
+
+        productListEl.addEventListener("click", (e) => {
+            const index = e.target.getAttribute("data-index");
+            if (index === null) return;
+
+            if (e.target.classList.contains("plus-btn")) {
+                mahsulotlar[index].son += 1;
+                sahifaniYangila();
+            } else if (e.target.classList.contains("minus-btn")) {
+                if (mahsulotlar[index].son > 0) {
+                    mahsulotlar[index].son -= 1;
+                    sahifaniYangila();
+                }
+            }
+        });
+
+        productListEl.addEventListener("input", (e) => {
+            if (e.target.classList.contains("qty-input")) {
+                const index = e.target.getAttribute("data-index");
+                let qiymat = parseInt(e.target.value, 10);
+                if (isNaN(qiymat) || qiymat < 0) qiymat = 0;
+                mahsulotlar[index].son = qiymat;
+            }
+        });
+
+        productListEl.addEventListener("change", (e) => {
+            if (e.target.classList.contains("qty-input")) {
+                sahifaniYangila();
+            }
+        });
+
+        submitBtn.addEventListener("click", () => {
+            buyurtmaniQaytaIshla(mahsulotlar, (natija) => {
+                if (natija.tanlanganlar.length === 0) {
+                    showNotification("⚠️ Xatolik: Kamida bitta mahsulot tanlang!", "error");
+                    return;
+                }
+
+                const sanaObj = new Date();
+                const buyurtmaSanasi = sanaObj.toLocaleDateString('uz-UZ') + " " + sanaObj.toLocaleTimeString('uz-UZ');
+
+                const royxatMatni = natija.tanlanganlar
+                    .map(item => `<li>${item.nom} — ${item.son} ta × ${item.narx.toLocaleString('uz-UZ')} so'm = <b>${(item.son * item.narx).toLocaleString('uz-UZ')} so'm</b></li>`)
+                    .join("");
+
+                const chekHTML = `
+                    <div class="receipt-card">
+                        <div class="receipt-header">
+                            <span>🧾 Yangi buyurtma cheki</span>
+                            <span>📅 ${buyurtmaSanasi}</span>
+                        </div>
+                        <div class="receipt-body">
+                            <ul style="padding-left: 20px; line-height: 1.6;">
+                                ${royxatMatni}
+                            </ul>
+                        </div>
+                        <div class="receipt-footer">
+                            ${natija.chegirmaBormi 
+                                ? `Asl summa: ${natija.aslSumma.toLocaleString('uz-UZ')} so'm | Chegirma (10%): -${natija.chegirmaMiqdori.toLocaleString('uz-UZ')} so'm<br>` 
+                                : ""}
+                            To'lov uchun jami: <span style="color: #00a2e8; font-size: 17px;">${natija.yakuniySumma.toLocaleString('uz-UZ')} so'm</span>
+                        </div>
+                    </div>
+                `;
+
+                receiptContainerEl.innerHTML = chekHTML + receiptContainerEl.innerHTML;
+
+                showNotification("✅ Buyurtma muvaffaqiyatli yuborildi!", "success");
+
+                mahsulotlar.forEach(item => item.son = 0);
+                sahifaniYangila();
+            });
+        });
+
+        sahifaniYangila();
+    </script>
+</body>
+</html>
